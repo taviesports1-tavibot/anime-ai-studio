@@ -21,6 +21,7 @@
 
 ## Блокеры
 
+- Sites checkpoint не сохраняет feature branches и отказался работать вне `main`. Merge/перенос в `main` не выполнялся согласно требованию владельца.
 - Нет Supabase project reference, URL, publishable key и server connection string.
 - Нет OpenAI и ElevenLabs ключей. В development разрешён только явно маркированный mock; в production он запрещён.
 - Нет production worker-хостинга и домена.
