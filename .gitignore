@@ -42,6 +42,7 @@ next-env.d.ts
 /dist/
 /.wrangler/
 /.sites-runtime/
+/supabase/.temp/
 /outputs/
 /work/
 render-worker/dist/

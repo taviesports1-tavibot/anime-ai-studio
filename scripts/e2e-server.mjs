@@ -17,14 +17,20 @@ const mimeTypes = new Map([
 
 async function assetResponse(request) {
   const pathname = decodeURIComponent(new URL(request.url).pathname);
-  const relativePath = normalize(pathname).replace(/^(\.\.(\/|\\|$))+/, "").replace(/^[/\\]+/, "");
+  const relativePath = normalize(pathname)
+    .replace(/^(\.\.(\/|\\|$))+/, "")
+    .replace(/^[/\\]+/, "");
   const filePath = join(root, relativePath);
-  if (filePath !== root && !filePath.startsWith(`${root}/`)) return new Response("Forbidden", { status: 403 });
+  if (filePath !== root && !filePath.startsWith(`${root}/`))
+    return new Response("Forbidden", { status: 403 });
   try {
     const info = await stat(filePath);
     if (!info.isFile()) return new Response("Not found", { status: 404 });
     return new Response(await readFile(filePath), {
-      headers: { "content-type": mimeTypes.get(extname(filePath)) ?? "application/octet-stream" },
+      headers: {
+        "content-type":
+          mimeTypes.get(extname(filePath)) ?? "application/octet-stream",
+      },
     });
   } catch {
     return new Response("Not found", { status: 404 });
@@ -42,16 +48,31 @@ const server = createServer(async (incoming, outgoing) => {
         : { body: Readable.toWeb(incoming), duplex: "half" }),
     });
     const staticResponse = await assetResponse(request);
-    const response = staticResponse.status === 404
-      ? await worker.fetch(request, { ASSETS: { fetch: assetResponse } }, { waitUntil() {}, passThroughOnException() {} })
-      : staticResponse;
-    outgoing.writeHead(response.status, Object.fromEntries(response.headers.entries()));
-    if (!response.body) { outgoing.end(); return; }
+    const response =
+      staticResponse.status === 404
+        ? await worker.fetch(
+            request,
+            { ASSETS: { fetch: assetResponse } },
+            { waitUntil() {}, passThroughOnException() {} },
+          )
+        : staticResponse;
+    outgoing.writeHead(
+      response.status,
+      Object.fromEntries(response.headers.entries()),
+    );
+    if (!response.body) {
+      outgoing.end();
+      return;
+    }
     Readable.fromWeb(response.body).pipe(outgoing);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "Unknown E2E server error");
+    console.error(
+      error instanceof Error ? error.message : "Unknown E2E server error",
+    );
     outgoing.writeHead(500).end("Internal test server error");
   }
 });
 
-server.listen(3000, "127.0.0.1", () => console.log("E2E production server ready"));
+server.listen(3000, "127.0.0.1", () =>
+  console.log("E2E production server ready"),
+);

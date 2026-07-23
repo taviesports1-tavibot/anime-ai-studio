@@ -4,7 +4,10 @@ import { AppShell } from "@/components/app-shell";
 import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin", "cyrillic"], variable: "--font-geist" });
+const geist = Geist({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-geist",
+});
 
 export const metadata: Metadata = {
   title: { default: "Anime AI Studio", template: "%s — Anime AI Studio" },
@@ -21,7 +24,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru">
       <body className={`${geist.variable} antialiased`}>

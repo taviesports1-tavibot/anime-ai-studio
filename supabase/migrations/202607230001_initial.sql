@@ -1,7 +1,6 @@
 begin;
 
 create extension if not exists pgcrypto;
-create extension if not exists pgmq cascade;
 
 create type public.app_role as enum ('user', 'admin');
 create type public.project_status as enum (
@@ -509,8 +508,6 @@ begin
 end;
 $$;
 create trigger on_auth_user_created after insert on auth.users for each row execute function public.handle_new_user();
-
-do $$ begin perform pgmq.create('render_jobs'); exception when duplicate_object then null; end $$;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
   ('user-media', 'user-media', false, 262144000, array['image/jpeg','image/png','image/webp','video/mp4','video/webm','audio/mpeg','audio/wav']),
