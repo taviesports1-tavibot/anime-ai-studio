@@ -1,6 +1,6 @@
 # План реализации Anime AI Studio
 
-Дата обновления: 2026-07-23. Рабочая ветка: `feature/anime-ai-studio-mvp`. В `main` находится только технический Sites-starter; изменения MVP туда не объединялись.
+Дата обновления: 2026-07-23. Рабочая ветка `feature/anime-ai-studio-mvp` сохранена. Владелец отдельно разрешил fast-forward проверенных коммитов в Sites `main` для checkpoint и деплоя.
 
 ## Текущий статус
 
@@ -21,7 +21,6 @@
 
 ## Блокеры
 
-- Sites checkpoint не сохраняет feature branches и отказался работать вне `main`. Merge/перенос в `main` не выполнялся согласно требованию владельца.
 - Нет Supabase project reference, URL, publishable key и server connection string.
 - Нет OpenAI и ElevenLabs ключей. В development разрешён только явно маркированный mock; в production он запрещён.
 - Нет production worker-хостинга и домена.
