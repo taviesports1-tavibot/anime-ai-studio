@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #08090d;
+  --surface: #11131a;
+  --surface-2: #171a23;
+  --border: #252938;
+  --foreground: #f7f7fb;
+  --muted: #979cab;
+  --accent: #9b7cff;
+  --accent-2: #64d8ff;
+  --success: #62d9a2;
+  --danger: #ff718a;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+* { box-sizing: border-box; }
+html { color-scheme: dark; background: var(--background); overflow-x: hidden; }
 body {
-  background: var(--background);
+  margin: 0;
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 78% -10%, rgb(122 92 255 / 0.18), transparent 34rem),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+}
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+.safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+.safe-top { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+.glass { background: rgb(17 19 26 / 0.84); backdrop-filter: blur(18px); }
+.card {
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg, rgb(24 27 38 / 0.92), rgb(14 16 23 / 0.92));
+  border-radius: 1.25rem;
+}
+.field {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  background: #0d0f15;
+  color: var(--foreground);
+  min-height: 3rem;
+  padding: 0.75rem 0.9rem;
+}
+.field::placeholder { color: #646a7a; }
+.primary {
+  min-height: 3rem;
+  border-radius: 0.95rem;
+  border: 0;
+  color: #08090d;
+  font-weight: 750;
+  background: linear-gradient(135deg, #a990ff, #69ddff);
+  box-shadow: 0 10px 34px rgb(117 106 255 / 0.23);
+}
+.secondary {
+  min-height: 2.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--border);
+  background: #151821;
+  color: var(--foreground);
+  font-weight: 650;
+}
+.pill { border: 1px solid var(--border); background: #151821; border-radius: 999px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
