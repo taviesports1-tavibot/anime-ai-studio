@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="640" viewBox="0 0 360 640">
+  <defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#7857d9"/><stop offset="1" stop-color="#163e56"/></linearGradient></defs>
+  <rect width="360" height="640" fill="url(#g)"/>
+  <circle cx="180" cy="250" r="80" fill="#ffffff" opacity=".12"/>
+  <path d="M180 170l20 55 55 20-55 20-20 55-20-55-55-20 55-20z" fill="#ffffff"/>
+  <text x="180" y="420" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="700" fill="#fff">TEST FIXTURE</text>
+  <text x="180" y="455" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#dbefff">Original geometric artwork</text>
+</svg>
