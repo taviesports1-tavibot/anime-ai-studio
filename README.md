@@ -12,7 +12,7 @@
 - Supabase Auth SSR, полная PostgreSQL schema, RLS и private Storage.
 - Заменяемые AI/TTS/storage/render/publishing/moderation/cost providers.
 - OpenAI Structured Outputs и development-only mock.
-- Durable `pgmq`, отдельный Docker worker, safe FFmpeg/ffprobe, cancel/retry/timeout/progress.
+- BullMQ + Redis, отдельный Docker worker, safe FFmpeg/ffprobe, cancel/retry/timeout/progress.
 - MP4 1080×1920 и полный private ZIP export.
 - Copyright confirmation, license metadata, usage/cost/audit tables.
 
@@ -24,7 +24,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Без ключей идеи и сценарий работают только в development mock. Auth, сохранение и server render требуют Supabase из [SETUP.md](./SETUP.md).
+Отдельная база Anime AI Studio уже создана, миграции и RLS применены. Без server secrets идеи и сценарий работают только в development mock; production AI/TTS/render остаются выключенными до выполнения [OWNER_ACTIONS.md](./OWNER_ACTIONS.md).
 
 ## Документация
 

@@ -10,7 +10,7 @@
 
 ## Render остаётся queued
 
-Проверьте worker `/health`, `DATABASE_URL`, extension/queue `pgmq`, логи `worker_loop` и доступ worker к Supabase. Не меняйте job вручную на completed.
+Проверьте worker `/health`, `DATABASE_URL`, `QUEUE_REDIS_URL`, BullMQ/Redis и доступ worker к Supabase. Не меняйте job вручную на completed.
 
 ## FFmpeg failed
 

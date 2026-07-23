@@ -1,52 +1,124 @@
-# Действия владельца
+# Действия владельца с iPhone
 
-Эти действия требуют ваших аккаунтов и секретов. Не присылайте ключи в чат и не коммитьте `.env`.
+Не отправляйте API-ключи, database password или токены в чат. Не сохраняйте их в Notes без блокировки и не добавляйте в GitHub. Все секреты вводятся только в поля **Environment Variables / Secrets** соответствующего сервиса.
 
-## 0. Сохранение feature-ветки — разрешено владельцем
+## Что уже сделано
 
-23 июля 2026 года владелец отдельно разрешил перенести проверенные commits в Sites `main` для checkpoint и деплоя. Ветка `feature/anime-ai-studio-mvp` должна остаться в репозитории и не удаляется.
+- Создан отдельный Supabase-проект **Anime AI Studio** в той же организации, где находится TaVi.
+- Project ref Anime AI Studio: `zopjhwohddmsxsbxwzth`.
+- TaVi не изменялся.
+- Применены четыре миграции, созданы 30 таблиц, 6 приватных buckets и 15 шаблонов.
+- Supabase Security Advisor: 0 предупреждений.
+- В Sites уже сохранены публичные `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` и `APP_URL`.
+- Настоящие секреты OpenAI, ElevenLabs, Supabase и worker ещё не добавлены.
 
-## 1. Supabase
+## 1. Закончить настройку Supabase
 
-1. Создайте новый проект на supabase.com.
-2. Сохраните Project URL и publishable key.
-3. В Database → Connect скопируйте connection string для server/worker.
-4. Установите Supabase CLI и выполните `supabase link --project-ref YOUR_REF`.
-5. Выполните `supabase db push`.
-6. Проверьте в Storage шесть private buckets: `user-media`, `voiceovers`, `renders`, `thumbnails`, `exports`, `temporary-files`.
-7. В Auth → URL Configuration добавьте локальный и production callback `/auth/callback`.
-8. В Auth email template используйте корректный callback Supabase.
+1. В Safari откройте [проект Anime AI Studio](https://supabase.com/dashboard/project/zopjhwohddmsxsbxwzth).
+2. Нажмите **Authentication → URL Configuration**.
+3. В **Site URL** укажите `https://anime-ai-studio.ukrainestyle.chatgpt.site`.
+4. В **Redirect URLs** добавьте `https://anime-ai-studio.ukrainestyle.chatgpt.site/auth/callback`.
+5. Сохраните.
+6. Откройте **Project Settings → API Keys → Publishable and secret API keys**.
+7. Создайте отдельный **Secret key** для web/worker. Современный `sb_secret_…` предпочтительнее legacy `service_role`.
+8. Не копируйте его в чат. Сохраните в password manager; ниже он вводится как `SUPABASE_SERVICE_ROLE_KEY`.
+9. Откройте **Connect → ORMs / Connection string** и скопируйте строку подключения Postgres для постоянного worker. Если direct connection недоступен по IPv4, выберите **Session pooler**.
+10. Убедитесь, что строка требует SSL. Это значение `DATABASE_URL`.
 
-## 2. OpenAI
+Проверка: **Table Editor** показывает таблицы `profiles`, `projects`, `render_jobs`; **Storage** показывает приватные `user-media`, `voiceovers`, `renders`, `thumbnails`, `exports`, `temporary-files`.
 
-1. Создайте отдельный project и API key.
-2. Установите бюджет/alerts на стороне OpenAI.
-3. Добавьте `OPENAI_API_KEY` только в server environment.
-4. Проверьте доступность модели из `OPENAI_MODEL`; стоимость не фиксируется в коде и должна сверяться с биллингом провайдера.
+## 2. Получить OpenAI key
 
-## 3. ElevenLabs или совместимый TTS
+1. Откройте [OpenAI Platform](https://platform.openai.com/).
+2. Создайте отдельный Project для Anime AI Studio.
+3. В **API keys** создайте restricted project key.
+4. В **Billing / Limits** задайте месячный бюджет и предупреждения.
+5. Сохраните:
+   - `OPENAI_API_KEY` — созданный секрет;
+   - `OPENAI_MODEL` — модель, доступная этому project, по умолчанию код ожидает `gpt-5.6`.
 
-1. Создайте restricted API key.
-2. Добавьте `ELEVENLABS_API_KEY` в web API и worker environment.
-3. Убедитесь, что выбранные голоса разрешены для коммерческого применения.
-4. Не добавляйте voice cloning без отдельного подтверждения права владельца голоса.
+OpenAI API оплачивается отдельно от подписки ChatGPT. Без пополненного API-баланса реальная генерация не заработает.
 
-## 4. Worker
+## 3. Получить ElevenLabs key и voice ID
 
-1. Создайте private service в Railway/Render/Fly.io из `render-worker/Dockerfile`.
-2. Выделите минимум 2 vCPU, 2–4 GB RAM и 10 GB временного диска.
-3. Добавьте worker-переменные из `.env.example`.
-4. Ограничьте ingress; публичным может быть только `/health`.
-5. Проверьте `ffmpeg -version`, `/health` и тестовый render fixture.
+1. Откройте [ElevenLabs](https://elevenlabs.io/) и войдите.
+2. В настройках API создайте restricted key.
+3. В **Voices** выберите стандартный голос, разрешённый вашим тарифом.
+4. Скопируйте его Voice ID.
+5. Сохраните:
+   - `ELEVENLABS_API_KEY`;
+   - `ELEVENLABS_DEFAULT_VOICE_ID`;
+   - `ELEVENLABS_MODEL_ID=eleven_multilingual_v2`.
 
-## 5. YouTube
+Бесплатного тарифа может хватить для короткой проверки, но коммерческие права и лимит символов зависят от текущего плана ElevenLabs. Клонирование голосов в MVP отключено.
 
-Не включайте до завершения server-side OAuth:
+## 4. Создать Redis и worker в Railway
 
-1. Создайте Google Cloud project.
-2. Включите YouTube Data API v3.
-3. Настройте OAuth consent screen и redirect URI.
-4. Добавьте client ID/secret и 32-byte encryption key в secrets.
-5. Проведите тест с privacy `private`.
+Для постоянного FFmpeg-worker Sites не подходит. Используется отдельный Docker service в Railway и BullMQ/Redis.
 
-TikTok и Instagram в MVP публикуются вручную. Интерфейс не должен показывать ложный успех.
+1. В Safari откройте [Railway](https://railway.com/) и создайте аккаунт.
+2. Нажмите **New Project → Empty Project**.
+3. Нажмите **Add Service → Database → Redis**.
+4. Затем **Add Service → GitHub Repo** и выберите репозиторий Anime AI Studio.
+5. В настройках worker укажите root directory `render-worker`.
+6. Railway автоматически найдёт `render-worker/Dockerfile`.
+7. В **Variables** worker добавьте:
+   - `DATABASE_URL` — строка Supabase;
+   - `QUEUE_REDIS_URL` — через **Add Reference** выберите `REDIS_URL` созданного Redis;
+   - `SUPABASE_URL=https://zopjhwohddmsxsbxwzth.supabase.co`;
+   - `SUPABASE_SERVICE_ROLE_KEY` — Supabase secret key;
+   - `WORKER_SHARED_SECRET` — новая случайная строка не короче 32 символов;
+   - `WORKER_ID=anime-render-worker-1`;
+   - `WORKER_PORT=8080`;
+   - `TEMP_ROOT=/tmp/anime-render`;
+   - `FFMPEG_TIMEOUT_MS=1800000`;
+   - `LOG_LEVEL=info`.
+8. В **Settings → Healthcheck** укажите `/health`.
+9. Создайте публичный Railway domain для worker. Endpoint не раскрывает секреты; постановка задач защищена `WORKER_SHARED_SECRET`.
+10. Скопируйте HTTPS URL worker — это `WORKER_API_URL`.
+11. Для настоящего рендера выберите тариф с минимум 2 GB RAM. Бесплатные 0.5 GB после trial недостаточны для надёжного FFmpeg 1080×1920.
+
+## 5. Добавить секреты в web
+
+Текущие публичные Supabase-переменные уже добавлены. В настройках проекта Anime AI Studio откройте **Settings → Environment Variables / Secrets**. На iPhone при необходимости: Safari → `aA` → **Запросить настольный веб‑сайт**.
+
+Добавьте как secret:
+
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `OPENAI_API_KEY`
+- `ELEVENLABS_API_KEY`
+- `ELEVENLABS_DEFAULT_VOICE_ID`
+- `WORKER_SHARED_SECRET`
+
+Добавьте как обычные environment values:
+
+- `OPENAI_MODEL`
+- `ELEVENLABS_MODEL_ID`
+- `WORKER_API_URL`
+
+`WORKER_SHARED_SECRET` должен быть абсолютно одинаковым в Sites и Railway. `DATABASE_URL`, `QUEUE_REDIS_URL` и Supabase secret нужны worker; не добавляйте Redis URL в браузерный код.
+
+После сохранения environment variables нужен новый deployment: откройте последнюю версию проекта и нажмите **Redeploy / Deploy**. Изменение variables без redeploy не меняет уже работающую версию.
+
+## 6. Проверить подключения
+
+1. Откройте главную страницу Anime AI Studio.
+2. В блоке **AI-сервисы** нажмите **Проверить подключения**.
+3. OpenAI, ElevenLabs и Worker / FFmpeg должны показать **настроен**.
+4. Если показано **ошибка конфигурации**, проверьте имя переменной и права ключа.
+5. Если показано **временно недоступен**, проверьте Railway deployment, Redis и `/health`.
+
+Статус «настроен» появляется только после реального server-side probe; endpoint не возвращает ключи.
+
+## 7. После этого сообщить только о готовности
+
+Не присылайте значения. Достаточно написать: **«Секреты добавлены, Railway worker зелёный»**. После этого можно запустить реальный сквозной тест на оригинальном fixture без чужих аниме-материалов.
+
+## Стоимость сервисов
+
+- Supabase-проект сейчас создан без дополнительной фиксированной платы; лимиты зависят от плана организации.
+- Railway: есть trial; production FFmpeg обычно требует платного Hobby или выше. Актуальные условия: [Railway Pricing](https://railway.com/pricing).
+- OpenAI: оплата по API usage; подписка ChatGPT API не включает.
+- ElevenLabs: лимит символов и коммерческие права зависят от плана.
+
+Код не показывает выдуманную цену. Если провайдер не возвращает стоимость в долларах, интерфейс явно показывает только количество токенов/символов и помечает стоимость как неизвестную.

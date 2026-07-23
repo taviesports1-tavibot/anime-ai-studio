@@ -25,9 +25,9 @@ git switch -c feature/anime-ai-studio-mvp
 
 Не объединяйте ветку с `main`, пока тесты и review не завершены.
 
-## 3. Создайте Supabase
+## 3. Supabase проекта
 
-На supabase.com нажмите New project, выберите регион рядом с worker и сохраните database password в password manager.
+Production-проект Anime AI Studio уже создан отдельно от TaVi: `zopjhwohddmsxsbxwzth`, регион `eu-central-1`. Для другого окружения на supabase.com нажмите New project, выберите регион рядом с worker и сохраните database password в password manager.
 
 ## 4. Получите URL и ключи
 
@@ -35,7 +35,7 @@ Project Settings → API:
 
 - URL → `NEXT_PUBLIC_SUPABASE_URL` и `SUPABASE_URL`;
 - publishable key → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`;
-- secret/service role → только `SUPABASE_SERVICE_ROLE_KEY` worker.
+- secret key (или legacy service role) → `SUPABASE_SERVICE_ROLE_KEY`, только web server и worker.
 
 Database → Connect → connection string → `DATABASE_URL`. Никогда не помещайте database/service key в `NEXT_PUBLIC_*`.
 
@@ -67,7 +67,7 @@ macOS: `brew install ffmpeg`. Ubuntu: `sudo apt install ffmpeg`. Windows: офи
 
 ## 10. Настройте очередь
 
-Migration включает `pgmq` и queue `render_jobs`. Очередь не открывается браузеру. Проверьте extension в Supabase Database → Extensions/Integrations.
+Создайте Redis рядом с worker. Worker получает Redis URL как `QUEUE_REDIS_URL`; web не подключается к Redis напрямую. BullMQ хранит задачи, retry/backoff и stalled-job locks, а PostgreSQL остаётся источником истины по статусу `render_jobs`.
 
 ## 11. Запустите frontend
 
@@ -109,9 +109,9 @@ update public.profiles set role = 'admin' where id = 'USER_UUID';
 6. Следите за job progress, откройте signed preview и скачайте ZIP.
 7. Проверьте MP4 через `ffprobe`.
 
-## 15. Разверните web на Vercel
+## 15. Разверните web в Sites
 
-Import Git repository, выберите root, Build `npm run build`, добавьте server/public env vars по scopes. Preview и Production должны использовать разные Supabase projects или отдельные безопасные данные.
+Сохраните проверенную версию Sites, добавьте public/server environment variables и выполните новый deployment. Preview и Production должны использовать разные Supabase projects или отдельные безопасные данные.
 
 ## 16. Разверните worker
 

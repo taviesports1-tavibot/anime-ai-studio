@@ -1,12 +1,12 @@
 # Production deployment
 
-## Vercel / web
+## Sites / web
 
-1. Подключите GitHub и выберите feature/release branch.
-2. Runtime Node.js 22; build `npm run build`.
-3. Добавьте Supabase publishable значения и server-only OpenAI/TTS/DB secrets.
-4. Включите deployment protection для preview.
-5. Не выполняйте FFmpeg в Function.
+1. Сохраняйте checkpoint только после `typecheck`, ESLint, тестов и production build.
+2. Добавьте Supabase publishable values и server-only OpenAI/TTS/worker secrets в Sites Environment Variables.
+3. После изменения variables обязательно сделайте новый deployment.
+4. Не добавляйте `DATABASE_URL` или `QUEUE_REDIS_URL` в browser variables.
+5. Не выполняйте FFmpeg в web runtime.
 
 ## Supabase
 
@@ -21,16 +21,16 @@
 1. Build `render-worker/Dockerfile`.
 2. Минимум 2 vCPU, 2–4 GB RAM, 10 GB ephemeral disk.
 3. Один concurrent job/container до нагрузочных тестов.
-4. Autoscale по queue depth; graceful termination должен дать job visibility timeout завершиться.
-5. `/health` доступен мониторингу; другие endpoints отсутствуют.
+4. Autoscale по BullMQ queue depth; graceful shutdown закрывает Worker, Queue, Redis и PostgreSQL.
+5. `/health` доступен мониторингу. `/internal/enqueue` принимает только Bearer `WORKER_SHARED_SECRET`.
 
 ## Queue
 
-`pgmq` находится в Supabase PostgreSQL. Browser permissions не выдаются. Наблюдайте depth/oldest message/failed jobs. Visibility timeout должен превышать обычный heartbeat, но stuck jobs переводятся в retry только идемпотентно.
+BullMQ использует отдельный Redis через `QUEUE_REDIS_URL`, доступный только worker. Job ID совпадает с UUID `render_jobs`, поэтому повторный enqueue идемпотентен. Настроены exponential backoff, stalled-job recovery и ограниченное хранение завершённых/неудачных задач.
 
 ## Домен и HTTPS
 
-Добавьте custom domain в Vercel/Sites, настройте DNS, дождитесь TLS, включите HSTS только после проверки всех subdomains. Auth/OAuth callbacks должны точно совпадать с HTTPS URL.
+Добавьте custom domain в Sites, настройте DNS, дождитесь TLS, включите HSTS только после проверки всех subdomains. Auth/OAuth callbacks должны точно совпадать с HTTPS URL.
 
 ## Secrets
 
