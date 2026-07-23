@@ -12,5 +12,11 @@ test("мобильная навигация не создаёт горизонт
   await page.goto("/");
   const sizes = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.client);
-  await expect(page.getByRole("navigation", { name: "Мобильная навигация" })).toBeVisible();
+
+  const mobileNavigation = page.getByRole("navigation", { name: "Мобильная навигация" });
+  if ((page.viewportSize()?.width ?? 1280) < 1024) {
+    await expect(mobileNavigation).toBeVisible();
+  } else {
+    await expect(mobileNavigation).toBeHidden();
+  }
 });
