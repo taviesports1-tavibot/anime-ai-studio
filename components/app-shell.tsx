@@ -13,6 +13,7 @@ import {
   Sparkles,
   WandSparkles,
 } from "lucide-react";
+import { AuthControl } from "@/components/auth-control";
 
 const menu = [
   ["Главная", "/", Home],
@@ -62,13 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <Bell size={18} />
             </button>
-            <Link
-              className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[#a98dff] to-[#59d6ff] text-sm font-black text-black"
-              href="/settings/profile"
-              aria-label="Профиль"
-            >
-              А
-            </Link>
+            <AuthControl variant="header" />
             <button
               className="grid size-10 place-items-center rounded-xl border border-[var(--border)] bg-white/5 lg:hidden"
               aria-label="Открыть меню"
